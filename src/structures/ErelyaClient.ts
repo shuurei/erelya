@@ -148,21 +148,6 @@ export class ErelyaClient extends Client {
                         throw new Error(`❌ » Hub guild not found (${process.env.HUB_GUILD_ID})`);
                     }
 
-                    if (process.env.HUB_TICKET_CHANNEL_ID) {
-                        const ticketChannel = await hub.channels.fetch(process.env.HUB_TICKET_CHANNEL_ID);
-                        if (ticketChannel?.type === ChannelType.GuildForum) {
-                            this.hub = Object.assign(hub, {
-                                ticketChannel
-                            });
-
-                            this.logger.info('Hub ticket channel initialized', { arrowColor: 'greenBright' });
-                        } else {
-                            throw new Error(`❌ » Hub ticket channel invalid (${process.env.HUB_TICKET_CHANNEL_ID})`);
-                        }
-                    } else {
-                        this.logger.info(`Hub Ticket Channel skipped`, { arrowColor: 'orangeBright' });
-                    }
-
                     if (process.env.HUB_HEART_LOGS_CHANNEL_ID) {
                         const heartLogsChannel = await hub.channels.fetch(process.env.HUB_HEART_LOGS_CHANNEL_ID);
                         if (heartLogsChannel?.type === ChannelType.GuildText) {
