@@ -18,7 +18,8 @@ export enum PortalType {
     BLUE = 'BLUE',
     RED = 'RED',
     BLACK = 'BLACK',
-    PURPLE = 'PURPLE'
+    PURPLE = 'PURPLE',
+    SNOW = 'SNOW'
 }
 
 @Entity()
@@ -63,10 +64,12 @@ export class GuildPortal {
     user: User | null;
 
     get type() {
-        if (this.isStatsHidden) {
+        if (this.createdAt.getMonth() === 11) {
+            return PortalType.SNOW;
+        } else if (this.isStatsHidden) {
             return PortalType.BLACK;
         } else if (this.hasCoinReward && this.hasXpReward) {
-            if (this.duration > 720) {
+            if (this.duration > 300) {
                 return PortalType.PURPLE;
             } else if (this.duration > 90) {
                 return PortalType.RED;

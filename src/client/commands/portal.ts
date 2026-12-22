@@ -38,8 +38,9 @@ const getPortalName = (type: PortalType | undefined) => {
         case PortalType.YELLOW: return "Portail de Richesse";
         case PortalType.BLUE: return "Portail d'Exploration";
         case PortalType.RED: return "Portail de Conquête";
-        case PortalType.BLACK: return "Phasmo-Portail";
+        case PortalType.BLACK: return "Portail Mystérieux";
         case PortalType.PURPLE: return "Portail vers un autre monde";
+        case PortalType.SNOW: return "Pa-pa portail 🎅";
         default: return "??"
     }
 }
@@ -62,7 +63,6 @@ const formatDuration = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
     const remainingSecondsAfterHours = seconds % 3600;
     const minutes = Math.floor(remainingSecondsAfterHours / 60);
-
     const remainingSeconds = remainingSecondsAfterHours % 60;
 
     const parts = [];
@@ -116,7 +116,7 @@ export default new Command({
             const rewards = []
 
             const isSecret = portal.type === PortalType.BLACK && !portal.isCompleted
-            const { xpReward, coinReward } = getPortalRewards(portal.rank, portal.duration, portal.isStatsHidden)
+            const { xpReward, coinReward } = getPortalRewards(portal, portal.duration, portal.isStatsHidden)
 
             if (guildLevelModule?.isEnabled && portal.hasXpReward) {
                 rewards.push(`- 🧪 XP ${whiteArrowEmoji} **${isSecret ? '??' : xpReward.toLocaleString('en')}**`);
@@ -306,7 +306,7 @@ export default new Command({
                         });
                     }
 
-                    const { xpReward, coinReward } = getPortalRewards(portal.rank, portal.duration, portal.isStatsHidden);
+                    const { xpReward, coinReward } = getPortalRewards(portal, portal.duration, portal.isStatsHidden);
                     await GuildPortalService.complete(portal.id);
 
                     if (guildEcoModule?.isEnabled && portal.hasCoinReward) {

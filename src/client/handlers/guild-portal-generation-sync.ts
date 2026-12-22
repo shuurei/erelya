@@ -1,13 +1,13 @@
 import { In } from 'typeorm'
 
-import { PortalRank } from '@/database/entities/guild-portals.entity'
+import { GuildPortal, PortalRank, PortalType } from '@/database/entities/guild-portals.entity'
 import { GuildPortalService } from '@/database/services/guild-portal.service'
 import { GuildService } from '@/database/services/guild.service'
 
 const MAX_PORTALS = 5;
 
-const MIN_GENERATION_INTERVAL = 45 * 60 * 1000;
-const MAX_GENERATION_INTERVAL = 1.5 * 60 * 60 * 1000;
+const MIN_GENERATION_INTERVAL = 30 * 60 * 1000;
+const MAX_GENERATION_INTERVAL = 1 * 60 * 60 * 1000;
 
 const RANK_CONFIG = {
     [PortalRank.E]: {
@@ -26,31 +26,31 @@ const RANK_CONFIG = {
         chance: 14,
         baseDuration: 60,
         durationVariation: 0.2,
-        rewardMultiplier: 1
+        rewardMultiplier: 1.5
     },
     [PortalRank.B]: {
         chance: 12,
         baseDuration: 75,
         durationVariation: 0.2,
-        rewardMultiplier: 1.4
+        rewardMultiplier: 2
     },
     [PortalRank.A]: {
         chance: 7,
         baseDuration: 120,
         durationVariation: 0.2,
-        rewardMultiplier: 1.8
+        rewardMultiplier: 3
     },
     [PortalRank.S]: {
         chance: 2.5,
         baseDuration: 240,
         durationVariation: 0.2,
-        rewardMultiplier: 2
+        rewardMultiplier: 5
     },
     [PortalRank.N]: {
         chance: 0.5,
         baseDuration: 1440,
         durationVariation: 0.2,
-        rewardMultiplier: 2.2
+        rewardMultiplier: 8
     },
 } satisfies Record<PortalRank, {
     chance: number;
@@ -61,32 +61,32 @@ const RANK_CONFIG = {
 
 const RANK_REWARDS = {
     [PortalRank.E]: {
-        xp: 750,
-        coins: 5_000
-    },
-    [PortalRank.D]: {
-        xp: 1000,
+        xp: 1250,
         coins: 7500
     },
-    [PortalRank.C]: {
-        xp: 1250,
+    [PortalRank.D]: {
+        xp: 1500,
         coins: 10000
     },
-    [PortalRank.B]: {
-        xp: 2750,
+    [PortalRank.C]: {
+        xp: 3000,
         coins: 12500
     },
-    [PortalRank.A]: {
-        xp: 3500,
-        coins: 15000
-    },
-    [PortalRank.S]: {
+    [PortalRank.B]: {
         xp: 5000,
         coins: 17500
     },
+    [PortalRank.A]: {
+        xp: 7500,
+        coins: 25000
+    },
+    [PortalRank.S]: {
+        xp: 10000,
+        coins: 50000
+    },
     [PortalRank.N]: {
-        xp: 6000,
-        coins: 20000
+        xp: 12500,
+        coins: 75000
     },
 } satisfies Record<PortalRank, {
     xp: number;
@@ -119,16 +119,16 @@ export const generatePortalDuration = (rank: PortalRank): number => {
 }
 
 
-export const getPortalRewards = (rank: PortalRank, expectedDuration: number, isSpecial = false) => {
+export const getPortalRewards = (portal: GuildPortal, expectedDuration: number, isSpecial = false) => {
     if (!Number.isFinite(expectedDuration) || expectedDuration < 0) {
         throw new RangeError('expectedDuration must be postive number or null');
     }
 
-    const config = RANK_CONFIG[rank];
-    const baseRewards = RANK_REWARDS[rank];
+    const config = RANK_CONFIG[portal.rank];
+    const baseRewards = RANK_REWARDS[portal.rank];
 
     const durationMultiplier = expectedDuration / config.baseDuration;
-    const specialBonus = isSpecial ? 1.5 : 1;
+    const specialBonus = portal.type === PortalType.SNOW ? 3 : isSpecial ? 1.5 : 1;
 
     return {
         xpReward: Math.floor((baseRewards.xp * config.rewardMultiplier * durationMultiplier) * specialBonus),
