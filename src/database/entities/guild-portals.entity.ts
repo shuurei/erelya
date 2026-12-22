@@ -64,7 +64,7 @@ export class GuildPortal {
     user: User | null;
 
     get type() {
-        if (this.createdAt.getMonth() === 11) {
+        if (this.createdAt.getMonth() === 11 && (Math.abs(Math.sin(this.createdAt.getTime())) % 1) < 0.4) {
             return PortalType.SNOW;
         } else if (this.isStatsHidden) {
             return PortalType.BLACK;
